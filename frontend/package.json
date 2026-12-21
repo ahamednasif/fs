@@ -4,11 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "vite build && node prerender.mjs",
     "build:cloud": "vite build --mode cloud && node prerender.mjs --cloud",
     "lint": "eslint .",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
     "design": "node -e require('node:fs').cpSync('design','dist/design',{recursive:true})"
   },
   "dependencies": {

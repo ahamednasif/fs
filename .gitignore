@@ -31,3 +31,7 @@ yarn-debug.log*
 # Large archives/zips
 *.zip
 *.tar.gz
+
+frontend/.server/
+backend/store-data/
+/Images/

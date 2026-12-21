@@ -2,9 +2,8 @@ import { build } from 'vite'
 import { mkdir,readFile,writeFile } from 'node:fs/promises'
 await build({build:{ssr:'src/App.jsx',outDir:'.server'}})
 const template=await readFile('dist/index.html','utf8')
-const style=template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)
-const css=await readFile('dist'+style[1],'utf8')
-await writeFile('.server/template.html',template.replace(style[0],()=>'<style>'+css+'</style>'))
+// Serve CSS as a same-origin asset so production can block inline styles.
+await writeFile('.server/template.html',template)
 const {render,pages}=await import('./render.mjs')
 const online=process.argv.includes('--cloud')
 for(const path of Object.keys(pages)){

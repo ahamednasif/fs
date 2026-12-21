@@ -62,7 +62,7 @@ export default function Admin({initial,revision,cloud,logout}){
       <div className="tabs">{Object.entries(types).map(([k,v])=><button key={k} aria-pressed={type===k} onClick={()=>{setType(k);setMessage('')}}>{v}</button>)}</div>
       <button className="pill" onClick={()=>edit(-1)}>+ Add {type}</button>
       {items.map((item,i)=>item.type===type && <div key={item.name} className="quantity">
-        {item.image && <img style={award?{objectFit:'contain'}:undefined} width="65" height="70" src={item.image} alt=""/>}
+        {item.image && <img className={award?'award-thumb':undefined} width="65" height="70" src={item.image} alt=""/>}
         <div><strong>{item.name}</strong><br/>{item.year && item.year+' · '}{item.status} {item.galleryOnly && '· Gallery only'} {item.featured?'· This week':''} {item.price && '· LKR '+item.price}</div>
         <button className="link" onClick={()=>edit(i)}>Edit</button>
       </div>)}
@@ -72,7 +72,7 @@ export default function Admin({initial,revision,cloud,logout}){
         <label>Year (optional)<input inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={draft.year||''} onChange={e=>change({year:e.target.value})}/></label>
         <label><input type="checkbox" checked={!!draft.galleryOnly} onChange={e=>change({galleryOnly:e.target.checked})}/> Show only in the photo gallery</label>
         <label>Photo caption<input maxLength={250} value={draft.caption||''} onChange={e=>change({caption:e.target.value})}/></label>
-        {draft.image && <><img style={{maxWidth:'100%',maxHeight:240}} src={draft.image} alt={draft.name}/><button type="button" className="link" onClick={()=>change({image:''})}>Remove photo</button></>}
+        {draft.image && <><img className="award-preview" src={draft.image} alt={draft.name}/><button type="button" className="link" onClick={()=>change({image:''})}>Remove photo</button></>}
         <p>Cover ID numbers and QR codes before uploading. Choose Hidden to remove an entry from Our story.</p>
       </>}
       <label>{review?'Customer display name':'Name'}<input required maxLength={90} value={draft.name} onChange={e=>change({name:e.target.value})}/></label>

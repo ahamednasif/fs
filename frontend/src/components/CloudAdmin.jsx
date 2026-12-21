@@ -37,9 +37,9 @@ export default function CloudAdmin({cloud,recovering}){
     finally{setBusy(false)}
   }
   if(catalog)return <Admin initial={catalog.items} revision={catalog.revision} cloud={cloud} logout={logout}/>
-  return <main className="wrap dashboard block" style={{maxWidth:440}}>
+  return <main className="wrap dashboard block admin-login">
     <small>Flour Shower Studio</small>
-    <h1 style={{fontSize:42}}>{{login:'Admin sign in',reset:'Reset password',update:'Set your password'}[mode]}</h1>
+    <h1>{{login:'Admin sign in',reset:'Reset password',update:'Set your password'}[mode]}</h1>
     <form key={mode} onSubmit={submit}>
       {mode!=='update' && <label>Email<input name="email" type="email" autoComplete="username" required/></label>}
       {mode!=='reset' && <label>Password<input name="password" type="password" minLength={mode==='update'?12:1} autoComplete={mode==='update'?'new-password':'current-password'} required/></label>}
