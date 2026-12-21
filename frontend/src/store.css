@@ -118,6 +118,9 @@ footer{padding:40px 0;background:#fff0f5;font-size:15px;line-height:1.8}
 .order h2{font-size:clamp(32px,4vw,50px)}
 .order p,.dashboard p{margin:16px 0;font-size:15px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:0 15px}
+.fields>label{min-width:0}
+.fields input[type=date]{-webkit-appearance:none;appearance:none;min-inline-size:0;max-inline-size:100%;min-height:46px}
+.fields input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 label{display:block;font-size:15px;margin:14px 0}
 input:not([type=checkbox]),textarea,select{display:block;min-width:0;width:100%;background:white;margin-top:7px;border:1px solid #d7b9c0;border-radius:10px;padding:12px;font-size:16px}
 textarea{resize:vertical}
@@ -132,6 +135,7 @@ textarea{resize:vertical}
 .tabs button{padding:12px;border-bottom:2px solid transparent}
 .tabs [aria-pressed=true]{border-color:var(--berry);color:var(--berry)}
 @media(max-width:560px){
+ .fields{grid-template-columns:minmax(0,1fr)}
  .grid article:first-child{grid-column:span 2}
  .grid h3{font-size:21px}
  .grid .link{font-size:13px}

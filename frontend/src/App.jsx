@@ -81,7 +81,7 @@ function Home({cakes,desserts,classes}){
   </section>
   <section className="story" id="achievements"><div className="wrap split block">
     <img loading="lazy" src="/achievements/shahma.jpg" alt="Shahma Nazar at Flour Shower Studio"/>
-    <div><small><i/>Our story</small><h2>Meet <em>Shahma Nazar</em></h2><p>Shahma designs cakes and teaches in Kattankudy. She earned her City &amp; Guilds Level 3 Certificate in Sugarcraft in 2020 and her NVQ Level 4 in Cake Decorating in 2024.</p><a className="link" href="/story#achievements">Awards &amp; certificates</a></div>
+    <div><small><i/>Our story</small><h2>Meet <em>Shahma Nazar</em></h2><p>Shahma designs cakes and teaches in Kattankudy.</p><a className="link" href="/story#achievements">Awards &amp; certificates</a></div>
   </div></section>
   </>
 }
@@ -104,7 +104,7 @@ export default function App({path='/',items=initial,revision=0}){
         {path==='/classes' && <a className="link more" href={whatsapp('Hi Shahma, when is the next class?')}>Ask about upcoming classes</a>}
         {(studio||sweets) && (studio||desserts.length ? <Order cake={studio} items={desserts}/> : <a href={socials[1]}>Check Instagram for updates</a>)}
       </section>}
-      {path==='/story' && <><h1 className="wrap pageTitle">Our story</h1><Achievements/></>}
+      {path==='/story' && <><h1 className="wrap pageTitle">Our story</h1><Achievements items={group('achievement')}/></>}
       {path==='/contact' && <section className="wrap block split"><div><small><i/>Kattankudy, Sri Lanka</small><h1>Get in touch</h1>
         <p>{address}</p><p>Please confirm your order and pickup time before visiting.</p>
         <a className="pill" href={maps}>Get directions</a></div>

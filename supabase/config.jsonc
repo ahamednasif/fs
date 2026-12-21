@@ -1,0 +1,1 @@
+{"project_id":"Flour_Shower_Final","auth":{"site_url":"https://flourshower.vercel.app/admin","additional_redirect_urls":["https://flourshower.vercel.app/admin"],"enable_signup":false,"minimum_password_length":12,"email":{"enable_confirmations":true}}}
