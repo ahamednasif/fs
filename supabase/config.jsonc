@@ -1,1 +1,27 @@
-{"project_id":"Flour_Shower_Final","auth":{"site_url":"https://flourshower.vercel.app/admin","additional_redirect_urls":["https://flourshower.vercel.app/admin"],"enable_signup":false,"minimum_password_length":12,"email":{"enable_confirmations":true}}}
+{
+  "project_id": "Flour_Shower_Final",
+  "auth": {
+    "site_url": "https://flourshower.vercel.app/admin",
+    "additional_redirect_urls": [
+      "https://flourshower.vercel.app/admin"
+    ],
+    "enable_signup": false,
+    "minimum_password_length": 12,
+    "email": {
+      "enable_confirmations": true,
+      "otp_expiry": 600,
+      "template": {
+        "magic_link": {
+          "content_path": "./supabase/templates/code.html",
+          "subject": "Your Flour Shower sign-in code"
+        }
+      }
+    },
+    "mfa": {
+      "totp": {
+        "enroll_enabled": false,
+        "verify_enabled": false
+      }
+    }
+  }
+}

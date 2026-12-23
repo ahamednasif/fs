@@ -37,5 +37,8 @@ export function connect(admin){
     if(error)throw error
     return {revision:data}
   }
-  return {auth:client.auth,read,request}
+  return {auth:client.auth,read,request,
+    beginEmail:()=>client.rpc('fs_begin_email'),
+    finishEmail:proof=>client.rpc('fs_finish_email',{proof})
+  }
 }

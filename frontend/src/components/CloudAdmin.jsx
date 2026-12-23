@@ -12,25 +12,13 @@ export default function CloudAdmin({cloud,recovering}){
     await auth.signOut({scope:'local'})
     location.replace('/admin')
   }
-  async function nextStep(reset){
-    const {data,error}=await auth.mfa.listFactors()
-    if(error)throw Error('Please sign in again or request a fresh email link.')
-    const verified=data.totp.find(f=>f.status==='verified')
-    if(verified){
-      setFactor({id:verified.id,reset})
-    }else if(reset){
-      setMode('update')
-      return
-    }else{
-      for(const f of data.all.filter(f=>f.factor_type==='totp' && f.status==='unverified')){
-        const removed=await auth.mfa.unenroll({factorId:f.id})
-        if(removed.error)throw removed.error
-      }
-      const result=await auth.mfa.enroll({factorType:'totp',issuer:'Flour Shower',friendlyName:'Flour Shower admin'})
-      if(result.error)throw result.error
-      const {id,totp}=result.data
-      setFactor({id,secret:totp.secret,qr:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(totp.qr_code.slice(totp.qr_code.indexOf(',')+1))})
-    }
+  async function sendCode(email){
+    const {data:ticket,error}=await cloud.beginEmail()
+    if(error)throw Error('Please sign in again.')
+    await auth.signOut({scope:'local'})
+    const sent=await auth.signInWithOtp({email,options:{shouldCreateUser:false}})
+    if(sent.error)throw Error('Could not send a code. Wait a minute and sign in again.')
+    setFactor({email,ticket})
     setMode('verify')
   }
   async function openDashboard(){
@@ -44,13 +32,17 @@ export default function CloudAdmin({cloud,recovering}){
     setMessage('')
     try{
       if(mode==='recover'){
-        await nextStep(true)
+        setMode('update')
       }else if(mode==='verify'){
-        const {error}=await auth.mfa.challengeAndVerify({factorId:factor.id,code})
-        if(error)throw Error('Could not verify. Check your device time and try a fresh six-digit code.')
-        setFactor(null)
-        if(factor.reset)setMode('update')
-        else await openDashboard()
+        const {error}=await auth.verifyOtp({email:factor.email,token:code,type:'email'})
+        if(error)throw Error('Invalid or expired code. Check your inbox or sign in again.')
+        const result=await cloud.finishEmail(factor.ticket)
+        if(result.error){
+          await auth.signOut({scope:'local'})
+          setMode('login')
+          throw Error('Verification failed. Please sign in again.')
+        }
+        await openDashboard()
       }else if(mode==='reset'){
         const {error}=await auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/admin'})
         if(error)throw error
@@ -65,7 +57,7 @@ export default function CloudAdmin({cloud,recovering}){
       }else{
         const {error}=await auth.signInWithPassword({email,password})
         if(error)throw Error('Sign-in failed. Check your email and password.')
-        await nextStep(false)
+        await sendCode(email.trim())
       }
     }catch(err){setMessage(err.message)}
     finally{setBusy(false)}
@@ -73,16 +65,12 @@ export default function CloudAdmin({cloud,recovering}){
   if(catalog)return <Admin initial={catalog.items} revision={catalog.revision} cloud={cloud} logout={logout}/>
   return <main className="wrap dashboard block admin-login">
     <small>Flour Shower Studio</small>
-    <h1>{{login:'Admin sign in',reset:'Reset password',recover:'Account setup',verify:factor?.qr?'Set up two-factor sign-in':'Verify your sign-in',update:'Set your password'}[mode]}</h1>
+    <h1>{{login:'Admin sign in',reset:'Reset password',recover:'Account setup',verify:'Verify your sign-in',update:'Set your password'}[mode]}</h1>
     <form key={mode} onSubmit={submit}>
-      {mode==='recover' && <p>Continue to set your password. If you already use an authenticator, have it ready.</p>}
+      {mode==='recover' && <p>Continue to set your password.</p>}
       {mode==='verify' && <>
-        {factor?.qr && <>
-          <p>Scan this code in your authenticator app. Keep the setup key private.</p>
-          <img className="auth-qr" src={factor.qr} alt="Authenticator setup QR code"/>
-          <details><summary>Using the same phone? Show setup key</summary><code>{factor.secret}</code></details>
-        </>}
-        <label>Six-digit authenticator code<input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
+        <p>Enter the code sent to {factor.email} within 10 minutes. Check your spam folder too.</p>
+        <label>Email code<input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10} required/></label>
       </>}
       {['login','reset'].includes(mode) && <label>Email<input name="email" type="email" autoComplete="username" required/></label>}
       {['login','update'].includes(mode) && <label>Password<input name="password" type="password" minLength={mode==='update'?12:1} autoComplete={mode==='update'?'new-password':'current-password'} required/></label>}

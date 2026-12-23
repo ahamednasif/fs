@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import {randomUUID} from 'node:crypto'
 import {preview} from '../frontend/node_modules/vite/dist/node/index.js'
 import {fileURLToPath} from 'node:url'
-import {TOTP} from 'otpauth'
+
 import assert from 'node:assert/strict'
 const api=key=>createClient(process.env.VITE_SUPABASE_URL,key,{auth:{persistSession:false,autoRefreshToken:false}})
 const service=api(process.env.FS_ADMIN_KEY)
@@ -30,31 +30,31 @@ try{
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(password)
   await btn('Sign in')
-  await page.getByLabel('Six-digit authenticator code').waitFor()
+  await page.getByLabel('Email code').waitFor()
   assert.equal(await page.getByText('Studio dashboard').count(),0)
  }
  const verify=async code=>{
-  await page.getByLabel('Six-digit authenticator code').fill(code)
+  await page.getByLabel('Email code').fill(code)
   await btn('Verify code')
  }
+ // Replace just the outbound mail request. All password, verification,
+ // session and catalogue requests go to the linked Supabase project.
+ let token
+ await page.route('**/auth/v1/otp*',async route=>{
+  assert.equal(route.request().postDataJSON().email,email)
+  token=ok(await service.auth.admin.generateLink({type:'magiclink',email})).properties.email_otp
+  await route.fulfill({json:{}})
+ })
  await page.goto(url)
  await login()
- await page.locator('.auth-qr').evaluate(img=>img.decode())
- const totp=new TOTP({secret:await page.locator('details code').textContent()})
- await verify(totp.generate())
+ await verify(token==='00000000'?'11111111':'00000000')
+ await page.getByText(/Invalid or expired/).waitFor()
+ await verify(token)
  await page.getByText('Studio dashboard').waitFor()
  await btn('Achievements')
  await btn('Sign out')
- console.log('QR enrollment and dashboard passed')
- await login()
- assert.equal(await page.locator('.auth-qr').count(),0)
- await verify(totp.generate()==='000000'?'111111':'000000')
- await page.getByText(/Could not verify/).waitFor()
- await new Promise(r=>setTimeout(r,31000-Date.now()%30000))
- await verify(totp.generate())
- await page.getByText('Studio dashboard').waitFor()
- await btn('Sign out')
- console.log('Invalid code rejected, subsequent sign-in passed')
+ await page.getByRole('button',{name:'Sign in',exact:true}).waitFor()
+ console.log('Wrong code rejected, valid email code accepted, dashboard, achievements and logout passed')
 }finally{
  await browser?.close()
  server?.httpServer.close()
