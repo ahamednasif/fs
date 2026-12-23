@@ -133,6 +133,9 @@ textarea{resize:vertical}
 .award-preview{max-width:100%;max-height:240px}
 .dashboard.admin-login{max-width:440px}
 .admin-login h1{font-size:42px}
+.auth-qr{display:block;width:min(100%,245px);padding:12px;background:white;margin:16px auto}
+.admin-login code{display:block;overflow-wrap:anywhere;padding:12px;background:white;user-select:all}
+.admin-login summary{color:var(--berry);cursor:pointer}
 .quantity div{flex:1}
 .draft p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;background:white;border-radius:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:25px}
